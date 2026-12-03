@@ -16,8 +16,8 @@ PREVIEW = "--preview" in sys.argv
 FPS = 30
 XF = 0.5          # durée des transitions
 VOICE_START = 1.2 # la voix démarre après l'apparition du titre
-GAP = 0.45        # respiration entre les phrases
-END_CARD = 5.0
+GAP = 0.30        # respiration entre les phrases
+END_CARD = 4.2
 FONT = "Inter"
 PRESET = "veryfast" if PREVIEW else "slow"
 CRF = "23" if PREVIEW else "17"
@@ -43,7 +43,7 @@ def build_voice():
         run(["ffmpeg", "-v", "error", "-y", "-i", src, "-af",
              "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
              "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
-             "highpass=f=80,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1.2:g=2.5,"
+             "atempo=1.09,highpass=f=80,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1.2:g=2.5,"
              "acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=2,"
              "aresample=48000,apad=pad_dur=0.05", "-ac", "1", dst])
         d = dur(dst)
@@ -293,7 +293,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Sub,{FONT},{int(54*S) if V else 46},&H00FFFFFF,&H00FFFFFF,&H00141414,&H96000000,1,0,0,0,100,100,0,0,1,{3 if V else 2.6},1.5,2,{80 if V else 200},{80 if V else 200},0,1
+Style: Sub,{FONT},{int(52*S) if V else 44},&H00FFFFFF,&H00FFFFFF,&H70000000,&H70000000,1,0,0,0,100,100,0,0,3,{12 if V else 10},0,2,{80 if V else 200},{80 if V else 200},0,1
 Style: Title,{FONT} Display,{int(96*S) if V else 92},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,3,5,60,60,0,1
 Style: Kicker,{FONT},{int(40*S) if V else 34},&H00129CF3,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,4,0,1,0,2,5,60,60,0,1
 Style: LTName,{FONT},{int(50*S) if V else 44},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
@@ -370,10 +370,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
     # --- carte de fin
     st8 = b[7]
-    E(6, st8 + 0.6, total, "Kicker", f"{{\\an5\\pos({cx},{cy - int(40*S)})\\fad(400,0)}}HORTICÔTE · VISITE DE TERRAIN · 2 DÉCEMBRE 2026")
-    E(6, st8 + 1.0, total, "Body", f"{{\\an5\\pos({cx},{cy + int(90*S)})\\fad(400,0)}}Avec l'ambassade du Royaume des Pays-Bas au Sénégal")
-    E(6, st8 + 1.4, total, "LTRole", f"{{\\an5\\pos({cx},{cy + int(230*S)})\\fad(400,0)}}Thiawando · Keur Taïbe · Latmingué")
-    E(6, st8 + 1.4, total, "LTRole", f"{{\\an5\\pos({cx},{cy + int(300*S)})\\fad(400,0)\\1a&H50&}}Voix : Siny Thioune  ·  Musique originale")
+    E(6, st8 + 0.6, total, "Kicker", f"{{\\an5\\pos({cx},{cy + int(30*S)})\\fad(400,0)}}" + ("HORTICÔTE · VISITE DE TERRAIN\\N2 DÉCEMBRE 2026" if V else "HORTICÔTE · VISITE DE TERRAIN · 2 DÉCEMBRE 2026"))
+    E(6, st8 + 1.0, total, "Body", f"{{\\an5\\pos({cx},{cy + int(170*S if V else 110)})\\fad(400,0)}}Avec l'ambassade du Royaume des Pays-Bas au Sénégal")
+    E(6, st8 + 1.4, total, "LTRole", f"{{\\an5\\pos({cx},{cy + int(290*S if V else 210)})\\fad(400,0)}}Thiawando · Keur Taïbe · Latmingué")
+    E(6, st8 + 1.4, total, "LTRole", f"{{\\an5\\pos({cx},{cy + int(360*S if V else 270)})\\fad(400,0)\\1a&H50&}}Voix : Siny Thioune  ·  Musique originale")
     E(5, total - 0.6, total, "Box", f"{{\\an7\\pos(0,0)\\1c&H000000&\\fad(600,0)\\p1}}m 0 0 l {PW} 0 {PW} {PH} 0 {PH}{{\\p0}}")
 
     # --- sous-titres (hors titre, cartes et fin)
@@ -413,7 +413,7 @@ def render(fmt, ass, b, total):
     PW, PH = (1080, 1920) if V else (1920, 1080)
     st8 = b[7]
     wm_w, end_w = (190, 640) if V else (210, 620)
-    end_y = int(PH / 2 - (0.5 * end_w * 1343 / 2947) - (300 if V else 200))
+    end_y = int(PH / 2 - (end_w * 1343 / 2947) - (110 if V else 70))
     logo = (f"[2:v]format=rgba,split=2[l1][l2];"
             f"[l1]scale={wm_w}:-1:flags=lanczos,colorchannelmixer=aa=0.85[wm];"
             f"[l2]scale={end_w}:-1:flags=lanczos,fade=t=in:st={st8 + 0.2:.2f}:d=0.6:alpha=1[lend];")
