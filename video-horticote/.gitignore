@@ -1,0 +1,5 @@
+# Fichiers audio/vidéo de travail (voix personnelle, médias lourds) : non versionnés
+work/**/*.wav
+work/**/*.mp3
+work/**/*.mp4
+work/**/*.aac
