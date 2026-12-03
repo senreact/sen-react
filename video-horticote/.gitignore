@@ -3,3 +3,9 @@ work/**/*.wav
 work/**/*.mp3
 work/**/*.mp4
 work/**/*.aac
+work/tmp/
+work/**/*.trf
+work/**/*.jpg
+work/**/*.png
+export/
+__pycache__/
