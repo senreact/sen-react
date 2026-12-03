@@ -295,11 +295,11 @@ ScaledBorderAndShadow: yes
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Sub,{FONT},{int(54*S) if V else 46},&H00FFFFFF,&H00FFFFFF,&H00141414,&H96000000,1,0,0,0,100,100,0,0,1,{3 if V else 2.6},1.5,2,{80 if V else 200},{80 if V else 200},0,1
 Style: Title,{FONT} Display,{int(96*S) if V else 92},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,3,5,60,60,0,1
-Style: Kicker,{FONT},{int(40*S) if V else 34},&H0036C9F2,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,4,0,1,0,2,5,60,60,0,1
+Style: Kicker,{FONT},{int(40*S) if V else 34},&H00129CF3,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,4,0,1,0,2,5,60,60,0,1
 Style: LTName,{FONT},{int(50*S) if V else 44},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: LTRole,{FONT},{int(36*S) if V else 30},&H00E6E6E6,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: Box,{FONT},10,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
-Style: Big,{FONT} Display,{int(190*S) if V else 150},&H0036C9F2,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,3,5,40,40,0,1
+Style: Big,{FONT} Display,{int(190*S) if V else 150},&H0071CC2E,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,3,5,40,40,0,1
 Style: Body,{FONT},{int(46*S) if V else 38},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,2,5,80,80,0,1
 Style: Brand,{FONT} Display,{int(120*S) if V else 110},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,2,5,60,60,0,1
 
@@ -308,8 +308,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
     E = lambda l, st, en, sty, txt: ev.append(f"Dialogue: {l},{ass_time(st)},{ass_time(en)},{sty},,0,0,0,,{txt}")
-    ORANGE = "&H0036C9F2&"  # jaune-orangé chaud (BGR)
-    GREEN = "&H00467A2E&"   # vert horticole (BGR)
+    ORANGE = "&H00129CF3&"  # orange Sen REACT (BGR)
+    GREEN = "&H0071CC2E&"   # vert Sen REACT (BGR)
     cx, cy = PW // 2, PH // 2
 
     # --- titre d'ouverture
@@ -370,7 +370,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
     # --- carte de fin
     st8 = b[7]
-    E(6, st8 + 0.2, total, "Brand", f"{{\\an5\\pos({cx},{cy - int(170*S)})\\fad(500,0)}}Sen REACT")
     E(6, st8 + 0.6, total, "Kicker", f"{{\\an5\\pos({cx},{cy - int(40*S)})\\fad(400,0)}}HORTICÔTE · VISITE DE TERRAIN · 2 DÉCEMBRE 2026")
     E(6, st8 + 1.0, total, "Body", f"{{\\an5\\pos({cx},{cy + int(90*S)})\\fad(400,0)}}Avec l'ambassade du Royaume des Pays-Bas au Sénégal")
     E(6, st8 + 1.4, total, "LTRole", f"{{\\an5\\pos({cx},{cy + int(230*S)})\\fad(400,0)}}Thiawando · Keur Taïbe · Latmingué")
@@ -403,17 +402,31 @@ def build_audio(total):
          "-map", "[a]", "-ac", "2", "-c:a", "pcm_s16le", f"{W}/mix.wav"])
 
 
-def render(fmt, ass):
+LOGO = f"{W}/logo/logo_react.png"
+
+
+def render(fmt, ass, b, total):
     src = f"{TMP}/master_9x16_clean.mp4"
     out = f"{OUT}/HortiCote_visite_terrain_{'16x9_1920x1080' if fmt == '16x9' else '9x16_1080x1920'}{'_preview' if PREVIEW else ''}.mp4"
     assd = os.path.dirname(ass)
-    if fmt == "9x16":
-        vf = f"[0:v]ass={ass}:fontsdir=/usr/share/fonts,format=yuv420p[v]"
+    V = fmt == "9x16"
+    PW, PH = (1080, 1920) if V else (1920, 1080)
+    st8 = b[7]
+    wm_w, end_w = (190, 640) if V else (210, 620)
+    end_y = int(PH / 2 - (0.5 * end_w * 1343 / 2947) - (300 if V else 200))
+    logo = (f"[2:v]format=rgba,split=2[l1][l2];"
+            f"[l1]scale={wm_w}:-1:flags=lanczos,colorchannelmixer=aa=0.85[wm];"
+            f"[l2]scale={end_w}:-1:flags=lanczos,fade=t=in:st={st8 + 0.2:.2f}:d=0.6:alpha=1[lend];")
+    if V:
+        base = "[0:v]null[base];"
     else:
-        vf = ("[0:v]split=2[a][b];[a]scale=1920:-2,crop=1920:1080,gblur=sigma=40,eq=brightness=-0.14:saturation=0.85[bg];"
-              "[b]scale=-2:1080:flags=lanczos[fg];[bg][fg]overlay=(W-w)/2:0,"
-              f"ass={ass}:fontsdir=/usr/share/fonts,format=yuv420p[v]")
-    run(["ffmpeg", "-v", "error", "-y", "-i", src, "-i", f"{W}/mix.wav", "-filter_complex", vf, "-map", "[v]", "-map", "1:a",
+        base = ("[0:v]split=2[a][b];[a]scale=1920:-2,crop=1920:1080,gblur=sigma=40,eq=brightness=-0.14:saturation=0.85[bg];"
+                "[b]scale=-2:1080:flags=lanczos[fg];[bg][fg]overlay=(W-w)/2:0[base];")
+    vf = (logo + base +
+          f"[base][wm]overlay=W-w-{40 if V else 50}:{70 if V else 45}:enable='between(t,{b[1]:.2f},{st8:.2f})'[o1];"
+          f"[o1][lend]overlay=(W-w)/2:{end_y}:enable='gte(t,{st8:.2f})'[o2];"
+          f"[o2]ass={ass}:fontsdir=/usr/share/fonts,format=yuv420p[v]")
+    run(["ffmpeg", "-v", "error", "-y", "-i", src, "-i", f"{W}/mix.wav", "-loop", "1", "-t", f"{total:.3f}", "-i", LOGO, "-filter_complex", vf, "-map", "[v]", "-map", "1:a",
          "-c:v", "libx264", "-preset", PRESET, "-crf", CRF, "-profile:v", "high", "-pix_fmt", "yuv420p",
          "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out])
     return out
@@ -429,4 +442,4 @@ if __name__ == "__main__":
     build_audio(total)
     for fmt in ("16x9", "9x16"):
         ass = make_ass(fmt, segs, b, total, words)
-        print("export", render(fmt, ass), flush=True)
+        print("export", render(fmt, ass, b, total), flush=True)
